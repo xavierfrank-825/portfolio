@@ -253,8 +253,9 @@ export default function Portfolio() {
               Full Stack Developer
             </h2>
             <p style={styles.heroDescription}>
-              Full-stack developer with expertise in React.js, Node.js, and data analytics.
-              Passionate about building scalable applications and turning data into actionable insights.
+            Full-stack Software Developer with expertise in .NET, ASP.NET Core, C#, React.js, Node.js, SQL, and cloud-based application development. Experienced in designing and building scalable, high-performance web applications with secure API architectures, clean code practices, and efficient database integrations using Entity Framework Core, MySQL, and Oracle SQL. Skilled in developing interactive front-end interfaces with React.js, TypeScript, Ant Design, Tailwind CSS, and integrating them seamlessly with robust backend services.
+            Hands-on experience deploying and maintaining applications on AWS EC2, implementing CI/CD pipelines using GitHub Actions and AWS CodePipeline, and working with modern DevOps practices. Strong analytical capabilities with experience in Power BI, ETL pipelines, and data-driven dashboards, transforming raw data into meaningful insights for business decision-making.
+            Adept at solving complex problems, optimizing performance, enhancing user experience, and collaborating within Agile teams. Passionate about leveraging .NET technologies,clouds.
             </p>
             <div style={styles.heroButtons}>
               <button onClick={() => scrollToSection('contact')} style={styles.primaryBtn}>
@@ -344,7 +345,7 @@ export default function Portfolio() {
           <div style={styles.skillsGrid}>
             {[
               { 
-                title: 'Frontend', 
+                title: 'Frameworks', 
                 icon: '💻',
                 skills: [ 'Html5','Css','React.js', 'Angular', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Redux'] 
               },
