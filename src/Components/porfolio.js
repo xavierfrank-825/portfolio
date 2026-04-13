@@ -1,336 +1,637 @@
-import React, { useState, useEffect } from 'react';
-import frankImage from "../images/frank.jpg";
-
+import React, { useState, useEffect, useRef } from 'react';
+import frankPhoto from '../images/frank.jpg'; // ← add this at the TOP of your file
+// Fonts: Plus Jakarta Sans (headings) + Outfit (body) + JetBrains Mono (accents)
 export default function Portfolio() {
   const [activeSection, setActiveSection] = useState('home');
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const [loaded, setLoaded] = useState(false);
+  const [cursorTrail, setCursorTrail] = useState([]);
+  const heroRef = useRef(null);
 
   useEffect(() => {
+    setTimeout(() => setLoaded(true), 300);
+
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 50);
-      
-      // Update active section based on scroll position
       const sections = ['home', 'about', 'skills', 'experience', 'projects', 'contact'];
       const current = sections.find(section => {
-        const element = document.getElementById(section);
-        if (element) {
-          const rect = element.getBoundingClientRect();
-          return rect.top <= 100 && rect.bottom >= 100;
+        const el = document.getElementById(section);
+        if (el) {
+          const rect = el.getBoundingClientRect();
+          return rect.top <= 120 && rect.bottom >= 120;
         }
         return false;
       });
-      
-      if (current) {
-        setActiveSection(current);
-      }
+      if (current) setActiveSection(current);
+    };
+
+    const handleMouseMove = (e) => {
+      setMousePos({ x: e.clientX, y: e.clientY });
     };
 
     window.addEventListener('scroll', handleScroll);
-    
-    // Simulate loading
-    setTimeout(() => setIsLoading(false), 1000);
-    
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('mousemove', handleMouseMove);
+    };
   }, []);
 
-  const scrollToSection = (id) => {
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-      setActiveSection(id);
-    }
+  const scrollTo = (id) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    setActiveSection(id);
   };
 
-  const downloadCV = () => {
-    // Create a simple PDF download
-    const link = document.createElement('a');
-    link.href = '/franklin-xavier-cv.pdf';
-    link.download = 'Franklin-Xavier-CV.pdf';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
+  const skills = [
+    { title: 'Frontend', icon: '⚡', color: '#00d4ff', skills: ['React.js', 'TypeScript', 'Next.js', 'Angular', 'Tailwind CSS', 'Redux', 'HTML5', 'CSS3'] },
+    { title: 'Backend', icon: '🔧', color: '#a855f7', skills: ['Node.js', '.NET Core', 'PHP', 'Python', 'Express.js', 'RESTful APIs', 'JWT/OAuth'] },
+    { title: 'Database', icon: '🗄️', color: '#f59e0b', skills: ['MySQL', 'MongoDB', 'SQL', 'RDS', 'TiDB Cloud', 'Entity Framework'] },
+    { title: 'Analytics', icon: '📊', color: '#10b981', skills: ['Power BI', 'Tableau', 'ETL', 'DAX', 'VBA', 'Data Visualization', 'Statistics'] },
+    { title: 'Cloud & DevOps', icon: '☁️', color: '#f43f5e', skills: ['AWS EC2', 'CI/CD', 'GitHub Actions', 'AWS CodePipeline', 'Git', 'GitLab'] },
+    { title: 'Tools', icon: '🛠️', color: '#8b5cf6', skills: ['Jira', 'ServiceNow', 'ChatGPT', 'Claude', 'Gemini', 'WordPress', 'Agile/Scrum'] },
+  ];
 
-  if (isLoading) {
-    return (
-      <div style={styles.loadingContainer}>
-        <div style={styles.loadingSpinner}></div>
-        <h2 style={styles.loadingText}>Franklin Xavier</h2>
-        <p style={styles.loadingSubtext}>Loading Portfolio...</p>
-      </div>
-    );
-  }
+  const experience = [
+    {
+      role: 'Software Developer',
+      company: 'JTS Business Services (OPC) Pvt Ltd',
+      period: 'Dec 2025 – Present',
+      color: '#00d4ff',
+      points: [
+        'Developing and enhancing HRMS and CRM products with new business-aligned features',
+        'Maintaining applications through bug fixes, performance improvements, and code refactoring',
+        'Collaborating cross-functionally to improve usability, stability, and overall performance',
+        'Contributing to production-ready applications with focus on reliability and clean code',
+      ]
+    },
+    {
+      role: 'Software Developer',
+      company: 'Manuscript TechnoMedia LLP',
+      period: 'Aug 2025 – Dec 2025',
+      color: '#a855f7',
+      points: [
+        'Built internal web apps for process automation using React.js, Angular, and PHP',
+        'Deployed on AWS EC2 with RDS and TiDB Cloud for distributed SQL workloads',
+        'Implemented CI/CD pipelines using GitHub Actions and AWS CodePipeline',
+        'Integrated auth mechanisms and followed API security best practices',
+      ]
+    },
+    {
+      role: 'Software Engineer',
+      company: 'AloftLabsAI Technologies Pvt Ltd',
+      period: 'Jan 2025 – Jul 2025',
+      color: '#f59e0b',
+      points: [
+        'Built full-stack Productivity Management System monitoring employee productivity metrics',
+        'Designed responsive UI using React.js, Ant Design, Tailwind CSS, and Bootstrap',
+        'Implemented session-based auth, auto logout, and inactivity tracking for security',
+        'Developed ETL pipelines for data aggregation to support analytics and reporting',
+      ]
+    },
+    {
+      role: 'Data Analyst Training',
+      company: 'Besant Technologies',
+      period: 'Jul 2024 – Jan 2025',
+      color: '#10b981',
+      points: [
+        'Designed interactive e-commerce dashboard analyzing ₹438K sales, 5,615 units, ₹37K profit',
+        'Identified Clothing as 63% dominant category contributor',
+        'Analyzed payment preferences: COD (44%), UPI (21%), Credit Card (12%), EMI (10%)',
+        'Provided geographical insights for top-performing states across India',
+      ]
+    },
+  ];
+
+  const projects = [
+    { title: 'Productivity Management System', tech: 'React.js · Node.js · PHP · MySQL · AWS EC2', desc: 'Enterprise full-stack system tracking employee work hours, system usage, and productivity metrics with real-time analytics dashboards.', icon: '⚡', color: '#00d4ff', grad: 'linear-gradient(135deg, #00d4ff22, #00d4ff05)' },
+    { title: 'E-Commerce Sales Dashboard', tech: 'Power BI · DAX · SQL · ETL', desc: 'Interactive BI dashboard analyzing ₹438K in sales across 5,615 units with geographical insights, trend analysis, and custom quarterly filters.', icon: '📈', color: '#f59e0b', grad: 'linear-gradient(135deg, #f59e0b22, #f59e0b05)' },
+    { title: 'HRMS & CRM Platform', tech: 'React.js · .NET Core · MySQL · REST APIs', desc: 'Enterprise HR management and CRM platform with feature enhancements, bug fixes, and performance optimization for production workflows.', icon: '🏢', color: '#a855f7', grad: 'linear-gradient(135deg, #a855f722, #a855f705)' },
+  ];
 
   return (
-    <div style={styles.container}>
+    <div style={{ background: '#030712', color: '#e2e8f0', fontFamily: 'var(--font-body)', overflowX: 'hidden' }}>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-        
-        * {
-          margin: 0;
-          padding: 0;
-          box-sizing: border-box;
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+        :root {
+          --font-heading: 'Plus Jakarta Sans', sans-serif;
+          --font-body: 'Outfit', sans-serif;
+          --font-mono: 'JetBrains Mono', monospace;
         }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
-          font-family: 'Inter', sans-serif;
-          overflow-x: hidden;
-          background: #0f172a;
+          font-family: var(--font-body);
+          -webkit-font-smoothing: antialiased;
+          -moz-osx-font-smoothing: grayscale;
         }
 
-        html {
-          scroll-behavior: smooth;
+        h1, h2, h3, h4, h5, h6 {
+          font-family: var(--font-heading);
         }
 
-        @keyframes fadeInUp {
-          from {
-            opacity: 0;
-            transform: translateY(30px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
+        .mono {
+          font-family: var(--font-mono);
+          letter-spacing: 0.02em;
+        }
+        ::-webkit-scrollbar-track { background: #030712; }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(#00d4ff, #a855f7); border-radius: 2px; }
+
+        html { scroll-behavior: smooth; }
+
+        @keyframes spin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
         }
 
-        @keyframes float {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-10px); }
+        @keyframes orbit {
+          from { transform: rotate(0deg) translateX(120px) rotate(0deg); }
+          to { transform: rotate(360deg) translateX(120px) rotate(-360deg); }
         }
 
-        @keyframes pulse {
-          0%, 100% { opacity: 1; }
-          50% { opacity: 0.7; }
+        @keyframes orbit2 {
+          from { transform: rotate(120deg) translateX(160px) rotate(-120deg); }
+          to { transform: rotate(480deg) translateX(160px) rotate(-480deg); }
         }
 
-        @keyframes gradient {
+        @keyframes orbit3 {
+          from { transform: rotate(240deg) translateX(200px) rotate(-240deg); }
+          to { transform: rotate(600deg) translateX(200px) rotate(-600deg); }
+        }
+
+        @keyframes floatUp {
+          0%, 100% { transform: translateY(0px) rotate(0deg); }
+          33% { transform: translateY(-20px) rotate(5deg); }
+          66% { transform: translateY(-10px) rotate(-3deg); }
+        }
+
+        @keyframes glowPulse {
+          0%, 100% { box-shadow: 0 0 20px #00d4ff44, 0 0 40px #00d4ff22; }
+          50% { box-shadow: 0 0 40px #00d4ff88, 0 0 80px #00d4ff44, 0 0 120px #00d4ff22; }
+        }
+
+        @keyframes slideIn {
+          from { opacity: 0; transform: translateY(60px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+
+        @keyframes rotateY {
+          0% { transform: perspective(1000px) rotateY(-5deg) rotateX(2deg); }
+          50% { transform: perspective(1000px) rotateY(5deg) rotateX(-2deg); }
+          100% { transform: perspective(1000px) rotateY(-5deg) rotateX(2deg); }
+        }
+
+        @keyframes scanline {
+          0% { top: -10%; }
+          100% { top: 110%; }
+        }
+
+        @keyframes borderFlow {
           0% { background-position: 0% 50%; }
           50% { background-position: 100% 50%; }
           100% { background-position: 0% 50%; }
         }
 
-        .fade-in-up {
-          animation: fadeInUp 0.8s ease-out forwards;
+        @keyframes typewrite {
+          from { width: 0; }
+          to { width: 100%; }
         }
 
-        .float-animation {
-          animation: float 3s ease-in-out infinite;
+        @keyframes blink {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0; }
         }
 
-        .pulse-animation {
-          animation: pulse 2s ease-in-out infinite;
+        @keyframes particleFloat {
+          0%, 100% { transform: translateY(0) translateX(0); opacity: 0.6; }
+          25% { transform: translateY(-30px) translateX(15px); opacity: 1; }
+          50% { transform: translateY(-15px) translateX(-10px); opacity: 0.8; }
+          75% { transform: translateY(-40px) translateX(5px); opacity: 0.4; }
         }
 
+        @keyframes shimmer {
+          from { background-position: -200% center; }
+          to { background-position: 200% center; }
+        }
+
+        @keyframes spin3d {
+          from { transform: perspective(600px) rotateY(0deg); }
+          to { transform: perspective(600px) rotateY(360deg); }
+        }
+
+        @keyframes hexPulse {
+          0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.3; }
+          50% { transform: scale(1.1) rotate(10deg); opacity: 0.6; }
+        }
+
+        .loaded { animation: slideIn 0.8s ease-out forwards; }
+
+        .skill-card {
+          transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+          cursor: default;
+        }
         .skill-card:hover {
-          transform: translateY(-5px);
-          box-shadow: 0 15px 30px rgba(59, 130, 246, 0.2);
-          border-color: #3b82f6;
+          transform: translateY(-12px) rotateX(5deg) rotateY(-5deg) scale(1.02);
+          box-shadow: 0 30px 60px rgba(0,0,0,0.5);
         }
 
-        .project-card:hover {
-          transform: translateY(-5px) scale(1.02);
-          box-shadow: 0 15px 30px rgba(139, 92, 246, 0.2);
+        .exp-card {
+          transition: all 0.4s ease;
+        }
+        .exp-card:hover {
+          transform: translateX(8px);
         }
 
-        .nav-link {
-          position: relative;
+        .proj-card {
+          transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+          perspective: 1000px;
+        }
+        .proj-card:hover {
+          transform: translateY(-15px) rotateX(5deg);
+          box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+        }
+
+        .nav-btn {
           transition: all 0.3s ease;
+          position: relative;
         }
-
-        .nav-link::after {
+        .nav-btn::after {
           content: '';
           position: absolute;
-          bottom: -5px;
-          left: 0;
-          width: 0;
+          bottom: -4px; left: 50%; right: 50%;
           height: 2px;
-          background: linear-gradient(90deg, #3b82f6, #8b5cf6);
-          transition: width 0.3s ease;
+          background: linear-gradient(90deg, #00d4ff, #a855f7);
+          transition: all 0.3s ease;
+          border-radius: 2px;
+        }
+        .nav-btn:hover::after, .nav-btn.active::after {
+          left: 0; right: 0;
+        }
+        .nav-btn:hover { color: #00d4ff !important; }
+        .nav-btn.active { color: #00d4ff !important; }
+
+        .contact-item {
+          transition: all 0.3s ease;
+        }
+        .contact-item:hover {
+          transform: translateY(-4px);
+          background: rgba(0, 212, 255, 0.08) !important;
+          border-color: rgba(0, 212, 255, 0.4) !important;
         }
 
-        .nav-link:hover::after,
-        .nav-link.active::after {
-          width: 100%;
+        .glow-btn {
+          position: relative;
+          overflow: hidden;
+          transition: all 0.3s ease;
+        }
+        .glow-btn::before {
+          content: '';
+          position: absolute;
+          top: 0; left: -100%;
+          width: 100%; height: 100%;
+          background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+          transition: left 0.5s ease;
+        }
+        .glow-btn:hover::before { left: 100%; }
+        .glow-btn:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 15px 40px rgba(0, 212, 255, 0.4); }
+
+        .particle {
+          position: absolute;
+          border-radius: 50%;
+          pointer-events: none;
+          animation: particleFloat var(--dur, 4s) ease-in-out infinite var(--delay, 0s);
         }
 
-        .gradient-text {
-          background: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899);
-          background-size: 200% 200%;
+        .hex-bg {
+          position: absolute;
+          width: 300px; height: 300px;
+          opacity: 0.06;
+          animation: hexPulse 6s ease-in-out infinite;
+        }
+
+        .grid-line {
+          position: absolute;
+          background: linear-gradient(90deg, transparent, rgba(0,212,255,0.1), transparent);
+        }
+
+        .tag {
+          transition: all 0.3s ease;
+          cursor: default;
+        }
+        .tag:hover {
+          background: rgba(0, 212, 255, 0.2) !important;
+          color: #00d4ff !important;
+          transform: scale(1.05);
+        }
+
+        .avatar-ring {
+          animation: glowPulse 3s ease-in-out infinite;
+        }
+
+        .float-avatar {
+          animation: floatUp 6s ease-in-out infinite;
+        }
+
+        .orbit-1 { animation: orbit 8s linear infinite; }
+        .orbit-2 { animation: orbit2 12s linear infinite; }
+        .orbit-3 { animation: orbit3 16s linear infinite; }
+
+        .section-reveal {
+          opacity: 0;
+          transform: translateY(40px);
+          transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .section-reveal.visible {
+          opacity: 1;
+          transform: translateY(0);
+        }
+
+        .shimmer-text {
+          background: linear-gradient(90deg, #e2e8f0 0%, #00d4ff 25%, #a855f7 50%, #00d4ff 75%, #e2e8f0 100%);
+          background-size: 200% auto;
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
           background-clip: text;
-          animation: gradient 3s ease infinite;
+          animation: shimmer 4s linear infinite;
         }
 
-        .hero-bg-pattern {
-          position: absolute;
-          top: 0;
-          left: 0;
-          right: 0;
-          bottom: 0;
-          background: 
-            radial-gradient(circle at 20% 80%, rgba(59, 130, 246, 0.15) 0%, transparent 50%),
-            radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
-            radial-gradient(circle at 40% 40%, rgba(236, 72, 153, 0.1) 0%, transparent 50%);
-          z-index: 0;
-        }
-
-        .typewriter {
-          overflow: hidden;
-          border-right: 2px solid #3b82f6;
-          white-space: nowrap;
-          margin: 0 auto;
-          animation: typing 3.5s steps(40, end), blink-caret 0.75s step-end infinite;
-        }
-
-        @keyframes typing {
-          from { width: 0 }
-          to { width: 100% }
-        }
-
-        @keyframes blink-caret {
-          from, to { border-color: transparent }
-          50% { border-color: #3b82f6 }
+        .rotate-3d {
+          animation: rotateY 8s ease-in-out infinite;
         }
       `}</style>
 
-      {/* Navigation */}
+      {/* Cursor glow */}
+      <div style={{
+        position: 'fixed', top: mousePos.y - 200, left: mousePos.x - 200,
+        width: 400, height: 400, borderRadius: '50%', pointerEvents: 'none', zIndex: 0,
+        background: 'radial-gradient(circle, rgba(0,212,255,0.04) 0%, transparent 70%)',
+        transition: 'top 0.1s, left 0.1s',
+      }} />
+
+      {/* Background grid */}
+      <div style={{ position: 'fixed', inset: 0, zIndex: 0, overflow: 'hidden', pointerEvents: 'none' }}>
+        <svg width="100%" height="100%" style={{ opacity: 0.04 }}>
+          <defs>
+            <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse">
+              <path d="M 60 0 L 0 0 0 60" fill="none" stroke="#00d4ff" strokeWidth="0.5"/>
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#grid)" />
+        </svg>
+        {/* Ambient orbs */}
+        <div style={{ position: 'absolute', top: '10%', left: '15%', width: 500, height: 500, borderRadius: '50%', background: 'radial-gradient(circle, rgba(0,212,255,0.08) 0%, transparent 70%)', filter: 'blur(40px)' }} />
+        <div style={{ position: 'absolute', bottom: '20%', right: '10%', width: 600, height: 600, borderRadius: '50%', background: 'radial-gradient(circle, rgba(168,85,247,0.08) 0%, transparent 70%)', filter: 'blur(60px)' }} />
+        <div style={{ position: 'absolute', top: '50%', left: '50%', width: 400, height: 400, borderRadius: '50%', background: 'radial-gradient(circle, rgba(245,158,11,0.05) 0%, transparent 70%)', filter: 'blur(40px)', transform: 'translate(-50%, -50%)' }} />
+      </div>
+
+      {/* NAV */}
       <nav style={{
-        ...styles.nav,
-        background: isScrolled ? 'rgba(15, 23, 42, 0.95)' : 'transparent',
-        backdropFilter: isScrolled ? 'blur(10px)' : 'none',
-        boxShadow: isScrolled ? '0 4px 20px rgba(0,0,0,0.3)' : 'none'
+        position: 'fixed', top: 0, left: 0, right: 0, zIndex: 1000,
+        padding: '0.875rem 0',
+        background: 'rgba(3, 7, 18, 0.92)',
+        backdropFilter: 'blur(20px)',
+        WebkitBackdropFilter: 'blur(20px)',
+        borderBottom: '1px solid rgba(0,212,255,0.08)',
+        transition: 'all 0.4s ease',
+        boxShadow: isScrolled ? '0 4px 30px rgba(0,0,0,0.4)' : 'none',
       }}>
-        <div style={styles.navContainer}>
-          <h2 style={styles.logo}>FX</h2>
-          <div style={styles.navLinks}>
-            {['home', 'about', 'skills', 'experience', 'projects', 'contact'].map((section) => (
-              <button
-                key={section}
-                className={`nav-link ${activeSection === section ? 'active' : ''}`}
-                onClick={() => scrollToSection(section)}
-                style={{
-                  ...styles.navLink,
-                  color: activeSection === section ? '#3b82f6' : '#94a3b8'
-                }}
-              >
-                {section.charAt(0).toUpperCase() + section.slice(1)}
+        <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 2.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          {/* Logo */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontFamily: 'var(--font-heading)', fontWeight: 800, letterSpacing: '-0.02em', flexShrink: 0 }}>
+            <span style={{ fontSize: '1.5rem', color: '#00d4ff' }}>F</span>
+            <span style={{ fontSize: '1.5rem', color: '#e2e8f0' }}>X</span>
+            <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#a855f7', boxShadow: '0 0 8px #a855f7', marginLeft: 2 }} />
+          </div>
+          {/* Nav links */}
+          <div style={{ display: 'flex', gap: '0.25rem', alignItems: 'center' }}>
+            {['home', 'about', 'skills', 'experience', 'projects', 'contact'].map(s => (
+              <button key={s} className={`nav-btn ${activeSection === s ? 'active' : ''}`} onClick={() => scrollTo(s)} style={{
+                background: activeSection === s ? 'rgba(0,212,255,0.08)' : 'none',
+                border: 'none', cursor: 'pointer',
+                color: activeSection === s ? '#00d4ff' : '#64748b',
+                fontSize: '0.78rem', fontFamily: 'var(--font-body)', fontWeight: 600,
+                textTransform: 'uppercase', letterSpacing: '0.1em',
+                padding: '0.45rem 0.875rem', borderRadius: 6,
+                transition: 'all 0.25s ease',
+              }}
+              onMouseEnter={e => { if (activeSection !== s) { e.currentTarget.style.color = '#94a3b8'; e.currentTarget.style.background = 'rgba(255,255,255,0.04)'; }}}
+              onMouseLeave={e => { if (activeSection !== s) { e.currentTarget.style.color = '#64748b'; e.currentTarget.style.background = 'none'; }}}>
+                {s}
               </button>
             ))}
           </div>
         </div>
       </nav>
 
-      {/* Hero Section */}
-      <section id="home" style={styles.hero}>
-        <div className="hero-bg-pattern"></div>
-        <div style={styles.heroContent}>
-          <div style={styles.heroText} className="fade-in-up">
-            <p style={styles.greeting}>Hi, I'm</p>
-            
-            {/* Profile Image and Name */}
-            <div style={styles.profileContainer}>
-              <div style={styles.imageWrapper} className="float-animation">
-                <img 
-                  src={frankImage} 
-                  alt="Franklin Xavier" 
-                  style={styles.profileImage}
-                  onError={(e) => {
-                    e.target.style.display = 'none';
-                    e.target.nextSibling.style.display = 'flex';
-                  }}
-                />
-                <div style={styles.imageFallback}>
-                  <span>FX</span>
-                </div>
-              </div>
-              
-              <h1 style={styles.heroName} className="gradient-text">Franklin Xavier</h1>
+      {/* ═══ HERO ═══ */}
+      <section id="home" ref={heroRef} style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden', padding: '7rem 2rem 4rem' }}>
+        {/* Floating particles */}
+        {[...Array(18)].map((_, i) => (
+          <div key={i} className="particle" style={{
+            left: `${5 + (i * 5.2) % 90}%`,
+            top: `${10 + (i * 7.3) % 80}%`,
+            width: `${2 + (i % 3)}px`, height: `${2 + (i % 3)}px`,
+            background: i % 3 === 0 ? '#00d4ff' : i % 3 === 1 ? '#a855f7' : '#f59e0b',
+            '--dur': `${3 + (i % 4)}s`, '--delay': `${(i % 3) * 0.8}s`,
+            opacity: 0.3 + (i % 4) * 0.1,
+          }} />
+        ))}
+
+        <div style={{ position: 'relative', zIndex: 2, maxWidth: 860, width: '100%', textAlign: 'center', opacity: loaded ? 1 : 0, transition: 'opacity 0.8s ease 0.3s' }}>
+
+          {/* Avatar with orbit rings — contained properly */}
+          <div style={{ position: 'relative', width: 220, height: 220, margin: '0 auto 2.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            {/* Static orbit rings */}
+            <div style={{ position: 'absolute', width: 220, height: 220, border: '1px dashed rgba(0,212,255,0.25)', borderRadius: '50%' }} />
+            <div style={{ position: 'absolute', width: 290, height: 290, border: '1px dashed rgba(168,85,247,0.15)', borderRadius: '50%' }} />
+            <div style={{ position: 'absolute', width: 360, height: 360, border: '1px dashed rgba(245,158,11,0.1)', borderRadius: '50%' }} />
+
+            {/* Orbiting dot 1 — rides the inner ring */}
+            <div style={{ position: 'absolute', width: 220, height: 220, borderRadius: '50%', animation: 'spin 8s linear infinite', pointerEvents: 'none' }}>
+              <div style={{ position: 'absolute', top: -6, left: '50%', marginLeft: -6, width: 12, height: 12, borderRadius: '50%', background: '#00d4ff', boxShadow: '0 0 12px #00d4ff' }} />
+            </div>
+            {/* Orbiting dot 2 — rides the middle ring */}
+            <div style={{ position: 'absolute', width: 290, height: 290, borderRadius: '50%', animation: 'spin 13s linear infinite reverse', pointerEvents: 'none' }}>
+              <div style={{ position: 'absolute', top: -5, left: '50%', marginLeft: -5, width: 10, height: 10, borderRadius: '50%', background: '#a855f7', boxShadow: '0 0 12px #a855f7' }} />
+            </div>
+            {/* Orbiting dot 3 — rides the outer ring */}
+            <div style={{ position: 'absolute', width: 360, height: 360, borderRadius: '50%', animation: 'spin 18s linear infinite', pointerEvents: 'none' }}>
+              <div style={{ position: 'absolute', top: -4, left: '50%', marginLeft: -4, width: 8, height: 8, borderRadius: '50%', background: '#f59e0b', boxShadow: '0 0 10px #f59e0b' }} />
             </div>
 
-            <h2 style={styles.heroTitle} className="typewriter">
-              Full Stack Developer
-            </h2>
-            <p style={styles.heroDescription}>
-            Full-stack Software Developer with expertise in .NET, ASP.NET Core, C#, React.js, Node.js, SQL, and cloud-based application development. Experienced in designing and building scalable, high-performance web applications with secure API architectures, clean code practices, and efficient database integrations using Entity Framework Core, MySQL, and Oracle SQL. Skilled in developing interactive front-end interfaces with React.js, TypeScript, Ant Design, Tailwind CSS, and integrating them seamlessly with robust backend services.
-            Hands-on experience deploying and maintaining applications on AWS EC2, implementing CI/CD pipelines using GitHub Actions and AWS CodePipeline, and working with modern DevOps practices. Strong analytical capabilities with experience in Power BI, ETL pipelines, and data-driven dashboards, transforming raw data into meaningful insights for business decision-making.
-            Adept at solving complex problems, optimizing performance, enhancing user experience, and collaborating within Agile teams. Passionate about leveraging .NET technologies,clouds.
-            </p>
-            <div style={styles.heroButtons}>
-              <button onClick={() => scrollToSection('contact')} style={styles.primaryBtn}>
-                Get In Touch
-              </button>
-            </div>
-            <div style={styles.socialLinks}>
-              {[
-                { 
-                  name: 'LinkedIn', 
-                  url: 'https://linkedin.com/in/franklin-xavier-44a474269',
-                  icon: <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
-                },
-                { 
-                  name: 'GitHub', 
-                  url: 'https://github.com/xavierfrank-825',
-                  icon: <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-                },
-                { 
-                  name: 'Email', 
-                  url: 'mailto:xfrank715@gmail.com',
-                  icon: <path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                }
-              ].map((social, index) => (
-                <a
-                  key={social.name}
-                  href={social.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={styles.socialIcon}
-                  title={social.name}
-                >
-                  <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
-                    {social.icon}
-                  </svg>
-                </a>
-              ))}
-            </div>
+            {/* Profile circle */}
+            <div className="float-avatar avatar-ring" style={{
+  width: 150, height: 150, borderRadius: '50%',
+  border: '2px solid rgba(0,212,255,0.45)',
+  display: 'flex', alignItems: 'center', justifyContent: 'center',
+  position: 'relative', zIndex: 3,
+  overflow: 'hidden',        // ✅ clips image to circle
+  backdropFilter: 'blur(12px)',
+}}>
+  <img
+    src={frankPhoto}         // ✅ imported variable, not a string path
+    alt="Franklin Xavier"    // ✅ fixed comment syntax
+    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+  />
+  {/* ❌ removed <span>FX</span> — image replaces it */}
+</div>
+          </div>
+
+          {/* Status badge */}
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.3)', borderRadius: 100, padding: '0.35rem 1rem', marginBottom: '1.5rem', fontSize: '0.75rem', color: '#10b981', fontFamily: 'var(--font-mono)', fontWeight: 600, letterSpacing: '0.05em' }}>
+            <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#10b981', boxShadow: '0 0 8px #10b981', animation: 'blink 2s infinite' }} />
+            AVAILABLE FOR NEW OPPORTUNITIES
+          </div>
+
+          <p style={{ color: '#00d4ff', fontSize: '0.85rem', fontWeight: 500, letterSpacing: '0.18em', marginBottom: '0.75rem', fontFamily: 'var(--font-mono)', textTransform: 'uppercase' }}>
+            Hello, I'm
+          </p>
+
+          <h1 className="shimmer-text" style={{ fontSize: 'clamp(3rem, 8vw, 6rem)', fontWeight: 800, lineHeight: 1.05, letterSpacing: '-0.03em', marginBottom: '1rem', fontFamily: 'var(--font-heading)' }}>
+            Franklin Xavier
+          </h1>
+
+          <div style={{ fontSize: 'clamp(1.2rem, 3vw, 1.75rem)', color: '#94a3b8', marginBottom: '1.5rem', fontWeight: 400, letterSpacing: '-0.01em' }}>
+            <span style={{ color: '#e2e8f0' }}>Full Stack Developer</span>
+            <span style={{ color: '#00d4ff', margin: '0 0.75rem' }}>×</span>
+            <span style={{ color: '#e2e8f0' }}>Data Analyst</span>
+            <span style={{ color: '#a855f7', margin: '0 0.75rem' }}>×</span>
+            <span style={{ color: '#e2e8f0' }}>Cloud Engineer</span>
+          </div>
+
+          <p style={{ fontSize: '1rem', color: '#64748b', lineHeight: 1.8, maxWidth: 600, margin: '0 auto 2.5rem', fontFamily: 'var(--font-body)' }}>
+            1+ years crafting scalable web applications with <span style={{ color: '#00d4ff' }}>.NET</span>, <span style={{ color: '#a855f7' }}>React.js</span>, and <span style={{ color: '#f59e0b' }}>AWS</span>. Transforming ideas into high-performance digital products.
+          </p>
+
+          {/* Stats */}
+          <div style={{ display: 'flex', gap: '2rem', justifyContent: 'center', marginBottom: '2.5rem', flexWrap: 'wrap' }}>
+            {[
+              { n: '1+', l: 'Years Exp', c: '#00d4ff' },
+              { n: '10+', l: 'Projects', c: '#a855f7' },
+              { n: '15+', l: 'Technologies', c: '#f59e0b' },
+              { n: '4', l: 'Certifications', c: '#10b981' },
+            ].map((s, i) => (
+              <div key={i} style={{ textAlign: 'center' }}>
+                <div style={{ fontSize: '2rem', fontWeight: 800, color: s.c, fontFamily: 'var(--font-heading)', lineHeight: 1 }}>{s.n}</div>
+                <div style={{ fontSize: '0.75rem', color: '#475569', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', marginTop: '0.25rem' }}>{s.l}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* CTA Buttons */}
+          <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '2.5rem' }}>
+            <button className="glow-btn" onClick={() => scrollTo('contact')} style={{
+              padding: '0.875rem 2rem', borderRadius: 8,
+              background: 'linear-gradient(135deg, #00d4ff, #0099bb)',
+              border: 'none', color: '#000', fontWeight: 700, fontSize: '0.9rem',
+              fontFamily: 'var(--font-heading)', letterSpacing: '0.05em', cursor: 'pointer',
+              textTransform: 'uppercase',
+            }}>
+              Get In Touch →
+            </button>
+            <button className="glow-btn" onClick={() => scrollTo('projects')} style={{
+              padding: '0.875rem 2rem', borderRadius: 8,
+              background: 'transparent', border: '1px solid rgba(168,85,247,0.5)',
+              color: '#a855f7', fontWeight: 700, fontSize: '0.9rem',
+              fontFamily: 'var(--font-heading)', letterSpacing: '0.05em', cursor: 'pointer',
+              textTransform: 'uppercase',
+            }}>
+              View Projects
+            </button>
+          </div>
+
+          {/* Social */}
+          <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center' }}>
+            {[
+              { label: 'LI', url: 'https://linkedin.com/in/franklin-xavier-44a474269', color: '#00d4ff' },
+              { label: 'GH', url: 'https://github.com/xavierfrank-825', color: '#a855f7' },
+              { label: '✉', url: 'mailto:xfrank715@gmail.com', color: '#f59e0b' },
+            ].map((s, i) => (
+              <a key={i} href={s.url} target="_blank" rel="noopener noreferrer" style={{
+                width: 44, height: 44, borderRadius: 10,
+                background: `${s.color}11`, border: `1px solid ${s.color}33`,
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                color: s.color, fontWeight: 800, fontSize: '0.85rem',
+                textDecoration: 'none', transition: 'all 0.3s ease',
+                fontFamily: 'var(--font-heading)',
+              }}
+              onMouseEnter={e => { e.currentTarget.style.background = `${s.color}22`; e.currentTarget.style.transform = 'translateY(-4px) scale(1.1)'; }}
+              onMouseLeave={e => { e.currentTarget.style.background = `${s.color}11`; e.currentTarget.style.transform = 'none'; }}>
+                {s.label}
+              </a>
+            ))}
           </div>
         </div>
-        
-        {/* Scroll Indicator */}
-        <div style={styles.scrollIndicator} className="pulse-animation">
-          <span>Scroll Down</span>
-          <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/>
-          </svg>
+
+        {/* Scroll indicator */}
+        <div style={{ position: 'absolute', bottom: '2rem', left: '50%', transform: 'translateX(-50%)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem', color: '#334155', fontSize: '0.7rem', letterSpacing: '0.1em', fontFamily: 'var(--font-heading)' }}>
+          <span>SCROLL</span>
+          <div style={{ width: 1, height: 40, background: 'linear-gradient(#00d4ff, transparent)', animation: 'blink 2s infinite' }} />
         </div>
       </section>
 
-      {/* About Section */}
-      <section id="about" style={styles.section}>
-        <div style={styles.sectionContent}>
-          <h2 style={styles.sectionTitle}>About Me</h2>
-          <div style={styles.aboutGrid}>
-            <div style={styles.aboutText}>
-              <p style={styles.paragraph}>
-                I'm a motivated Software Engineer with 1 year of hands-on experience in full-stack web development with AI integration and data analytics. 
-                I specialize in building robust web applications using modern technologies and frameworks.
+      {/* ═══ ABOUT ═══ */}
+      <section id="about" style={{ padding: '6rem 2rem', position: 'relative', zIndex: 1 }}>
+        <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+          <SectionHeader label="Who I Am" title="About Me" />
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4rem', alignItems: 'center' }}>
+            {/* Left: 3D card */}
+            <div className="rotate-3d" style={{
+              background: 'linear-gradient(135deg, rgba(0,212,255,0.05), rgba(168,85,247,0.05))',
+              border: '1px solid rgba(0,212,255,0.15)', borderRadius: 20,
+              padding: '2.5rem', position: 'relative', overflow: 'hidden',
+            }}>
+              <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 2, background: 'linear-gradient(90deg, transparent, #00d4ff, transparent)' }} />
+              <div style={{ fontSize: '3rem', marginBottom: '1.5rem' }}>👨‍💻</div>
+              <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.5rem', fontWeight: 700, marginBottom: '1rem', color: '#e2e8f0' }}>Franklin Xavier A</h3>
+              <p style={{ color: '#64748b', fontSize: '0.9rem', lineHeight: 1.7, fontFamily: 'var(--font-body)', marginBottom: '1.5rem' }}>
+                Motivated Software Engineer with 1+ years of hands-on experience in full-stack development with AI integration and data analytics. Proficient in building robust web applications and delivering data-driven insights.
               </p>
-              <p style={styles.paragraph}>
-                My expertise spans across frontend development with React.js and Angular, backend services with Node.js and PHP, 
-                and cloud deployment on AWS. I'm passionate about creating efficient, scalable solutions and leveraging data visualization 
-                to drive business insights.
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                {['B.C.A. — Loyola College', 'CGPA: 8.9/10', 'Bangalore · Chennai · Kerala', '+91-9003476551'].map((t, i) => (
+                  <span key={i} className="tag" style={{
+                    padding: '0.3rem 0.75rem', borderRadius: 6,
+                    background: 'rgba(0,212,255,0.08)', border: '1px solid rgba(0,212,255,0.2)',
+                    fontSize: '0.8rem', color: '#94a3b8', fontFamily: 'var(--font-body)',
+                  }}>{t}</span>
+                ))}
+              </div>
+              <div style={{ position: 'absolute', bottom: -40, right: -40, width: 120, height: 120, borderRadius: '50%', background: 'radial-gradient(circle, rgba(0,212,255,0.1), transparent)', filter: 'blur(20px)' }} />
+            </div>
+
+            {/* Right: details */}
+            <div>
+              <p style={{ color: '#94a3b8', fontSize: '1.05rem', lineHeight: 1.8, fontFamily: 'var(--font-body)', marginBottom: '2rem' }}>
+                I specialize in building scalable, high-performance web applications with clean architecture, secure APIs, and seamless cloud deployment. My background blends strong engineering principles with data analytics capabilities — letting me deliver both intelligent systems and meaningful insights.
               </p>
-              <div style={styles.stats}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '2rem' }}>
                 {[
-                  { number: '1+', label: 'Years Experience' },
-                  { number: '10+', label: 'Projects Completed' },
-                  { number: '15+', label: 'Technologies' },
-                ].map((stat, index) => (
-                  <div key={index} style={styles.statCard} className="fade-in-up">
-                    <h3 style={styles.statNumber}>{stat.number}</h3>
-                    <p style={styles.statLabel}>{stat.label}</p>
+                  { label: 'Languages', value: 'English, Tamil, Hindi, Kannada' },
+                  { label: 'Education', value: 'B.C.A. Loyola College' },
+                  { label: 'Specialization', value: 'Full Stack + Data Analytics' },
+                  { label: 'Location', value: 'Bangalore · Chennai · Kerala' },
+                ].map((item, i) => (
+                  <div key={i} style={{ padding: '1rem', background: 'rgba(255,255,255,0.02)', borderRadius: 10, border: '1px solid rgba(255,255,255,0.06)' }}>
+                    <div style={{ fontSize: '0.7rem', color: '#00d4ff', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '0.3rem', fontFamily: 'var(--font-heading)' }}>{item.label}</div>
+                    <div style={{ fontSize: '0.9rem', color: '#e2e8f0', fontFamily: 'var(--font-body)' }}>{item.value}</div>
                   </div>
+                ))}
+              </div>
+              <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+                {['Data Analyst — Besant Technologies', 'Python — BDZ', 'Django — BDZ'].map((c, i) => (
+                  <span key={i} style={{
+                    padding: '0.4rem 0.875rem', borderRadius: 6,
+                    background: 'linear-gradient(135deg, rgba(168,85,247,0.1), rgba(0,212,255,0.1))',
+                    border: '1px solid rgba(168,85,247,0.3)',
+                    fontSize: '0.78rem', color: '#a855f7', fontWeight: 600, fontFamily: 'var(--font-body)',
+                  }}>🏆 {c}</span>
                 ))}
               </div>
             </div>
@@ -338,709 +639,195 @@ export default function Portfolio() {
         </div>
       </section>
 
-      {/* Skills Section */}
-      <section id="skills" style={{...styles.section, background: '#0f172a'}}>
-        <div style={styles.sectionContent}>
-          <h2 style={styles.sectionTitle}>Technical Skills</h2>
-          <div style={styles.skillsGrid}>
-            {[
-              { 
-                title: 'Frameworks', 
-                icon: '💻',
-                skills: [ 'Html5','Css','React.js', 'Angular', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Redux'] 
-              },
-              { 
-                title: 'Backend', 
-                icon: '⚙️',
-                skills: ['Node.js', 'Express.js', 'PHP', 'Python', '.NET', 'RESTful APIs'] 
-              },
-              { 
-                title: 'Database', 
-                icon: '🗄️',
-                skills: ['MySQL', 'MongoDB', 'SQL', 'RDS', 'TiDB Cloud'] 
-              },
-              { 
-                title: 'Data Analytics', 
-                icon: '📊',
-                skills: ['Power BI', 'Tableau', 'ETL', 'DAX', 'Data Visualization','SQL'] 
-              },
-              { 
-                title: 'Cloud & DevOps', 
-                icon: '☁️',
-                skills: ['AWS', 'EC2', 'CI/CD', 'GitHub Actions', 'Git',] 
-              },
-              { 
-                title: 'Tools', 
-                icon: '🛠️',
-                skills: ['Jira', 'ServiceNow', 'ChatGPT', 'Claude', 'WordPress'] 
-              }
-            ].map((category, idx) => (
-              <div key={idx} className="skill-card" style={styles.skillCard}>
-                <div style={styles.skillHeader}>
-                  <span style={styles.skillIcon}>{category.icon}</span>
-                  <h3 style={styles.skillTitle}>{category.title}</h3>
+      {/* ═══ SKILLS ═══ */}
+      <section id="skills" style={{ padding: '6rem 2rem', background: 'rgba(0,212,255,0.02)', position: 'relative', zIndex: 1 }}>
+        <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+          <SectionHeader label="What I Know" title="Technical Skills" />
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem' }}>
+            {skills.map((cat, idx) => (
+              <div key={idx} className="skill-card" style={{
+                padding: '1.75rem', borderRadius: 16,
+                background: `linear-gradient(135deg, ${cat.color}08, ${cat.color}03)`,
+                border: `1px solid ${cat.color}22`,
+                transformStyle: 'preserve-3d',
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.875rem', marginBottom: '1.25rem' }}>
+                  <div style={{ width: 44, height: 44, borderRadius: 10, background: `${cat.color}15`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.3rem', border: `1px solid ${cat.color}30` }}>
+                    {cat.icon}
+                  </div>
+                  <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1rem', fontWeight: 700, color: cat.color, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{cat.title}</h3>
                 </div>
-                <div style={styles.skillTags}>
-                  {category.skills.map((skill, i) => (
-                    <span key={i} style={styles.skillTag}>{skill}</span>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                  {cat.skills.map((s, i) => (
+                    <span key={i} className="tag" style={{
+                      padding: '0.3rem 0.7rem', borderRadius: 6,
+                      background: `${cat.color}10`, border: `1px solid ${cat.color}25`,
+                      fontSize: '0.78rem', color: '#94a3b8', fontFamily: 'var(--font-body)',
+                    }}>{s}</span>
                   ))}
                 </div>
+                <div style={{ position: 'absolute', top: 16, right: 16, width: 60, height: 60, borderRadius: '50%', background: `radial-gradient(circle, ${cat.color}15, transparent)`, filter: 'blur(15px)' }} />
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Experience Section */}
-      <section id="experience" style={styles.section}>
-        <div style={styles.sectionContent}>
-          <h2 style={styles.sectionTitle}>Professional Experience</h2>
-          <div style={styles.timeline}>
-            {[
-              {
-                role: 'Software Engineer',
-                company: 'AloftLabsAI Technologies Pvt Ltd',
-                period: 'Jan 2025 - July 2025',
-                project: 'Chron AI',
-                description: 'Built RESTful APIs in PHP for seamless front-end integration and deployed applications on AWS EC2 with RDS and TiDB Cloud. Implemented CI/CD pipelines using GitHub Actions and enhanced performance with caching strategies and API optimization.'
-              },
-              {
-                role: 'Software Developer',
-                company: 'Manuscript TechnoMedia LLP',
-                period: 'Aug 2025 - Present',
-                project: 'OJS Open Journal System',
-                description: 'Developed full-stack applications in Open Journal System (OJS), enhancing submission, review, and publishing workflows. Built responsive UI with React.js, Ant Design, and Tailwind CSS. Implemented session-based authentication and auto logout features, and developed ETL pipelines for data aggregation and analytics.'
-              },
-              {
-                role: 'Data Analyst Intern',
-                company: 'Besant Technologies',
-                period: 'Jul 2024 - Jan 2025',
-                project: 'E-commerce Sales Dashboard',
-                description: 'Designed interactive sales dashboard using Power BI Desktop and analyzed key metrics including ₹438K sales, 5,615 units sold, and ₹37K profit. Conducted trend analysis and geographical insights while integrating data from multiple sources for comprehensive reporting.'
-              }
-            ].map((job, idx) => (
-              <div key={idx} style={styles.timelineItem} className="fade-in-up">
-                <div style={styles.timelineDot}></div>
-                <div style={styles.timelineContent}>
-                  <div style={styles.timelineHeader}>
-                    <div>
-                      <h3 style={styles.jobRole}>{job.role}</h3>
-                      <p style={styles.jobCompany}>{job.company}</p>
-                      {job.project && <p style={styles.jobProject}>Project: {job.project}</p>}
+      {/* ═══ EXPERIENCE ═══ */}
+      <section id="experience" style={{ padding: '6rem 2rem', position: 'relative', zIndex: 1 }}>
+        <div style={{ maxWidth: 900, margin: '0 auto' }}>
+          <SectionHeader label="My Journey" title="Professional Experience" />
+          <div style={{ position: 'relative' }}>
+            {/* Timeline line */}
+            <div style={{ position: 'absolute', left: 24, top: 0, bottom: 0, width: 2, background: 'linear-gradient(to bottom, #00d4ff, #a855f7, #f59e0b, #10b981)', opacity: 0.3, borderRadius: 2 }} />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem', paddingLeft: '4rem' }}>
+              {experience.map((exp, idx) => (
+                <div key={idx} className="exp-card" style={{ position: 'relative' }}>
+                  {/* Dot */}
+                  <div style={{
+                    position: 'absolute', left: -42, top: 24, width: 14, height: 14, borderRadius: '50%',
+                    background: exp.color, boxShadow: `0 0 15px ${exp.color}88`,
+                    border: '2px solid #030712',
+                  }} />
+                  <div style={{
+                    padding: '1.75rem', borderRadius: 14,
+                    background: `linear-gradient(135deg, ${exp.color}06, rgba(255,255,255,0.01))`,
+                    border: `1px solid ${exp.color}18`,
+                  }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+                      <div>
+                        <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.1rem', fontWeight: 700, color: '#e2e8f0', marginBottom: '0.25rem' }}>{exp.role}</h3>
+                        <p style={{ color: exp.color, fontSize: '0.9rem', fontWeight: 600, fontFamily: 'var(--font-body)' }}>{exp.company}</p>
+                      </div>
+                      <span style={{
+                        padding: '0.3rem 0.875rem', borderRadius: 100,
+                        background: `${exp.color}12`, border: `1px solid ${exp.color}30`,
+                        fontSize: '0.75rem', color: exp.color, fontWeight: 700,
+                        fontFamily: 'var(--font-mono)', whiteSpace: 'nowrap',
+                      }}>{exp.period}</span>
                     </div>
-                    <span style={styles.jobPeriod}>{job.period}</span>
+                    <ul style={{ listStyle: 'none', padding: 0, display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                      {exp.points.map((p, i) => (
+                        <li key={i} style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-start', color: '#64748b', fontSize: '0.9rem', lineHeight: 1.6, fontFamily: 'var(--font-body)' }}>
+                          <span style={{ color: exp.color, marginTop: '0.3rem', flexShrink: 0, fontSize: '0.7rem' }}>▸</span>
+                          {p}
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                  <p style={styles.jobDescription}>
-                    {job.description}
-                  </p>
                 </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Projects Section */}
-      <section id="projects" style={{...styles.section, background: '#0f172a'}}>
-        <div style={styles.sectionContent}>
-          <h2 style={styles.sectionTitle}>Featured Projects</h2>
-          <div style={styles.projectsGrid}>
-            {[
-              {
-                title: 'Chron AI',
-                tech: 'React.js, PHP, AWS, MySQL',
-                description: 'Enterprise-level AI-integrated application with RESTful APIs and cloud deployment',
-                link: '#',
-                icon: '🤖'
-              },
-              {
-                title: 'Productivity Management System',
-                tech: 'React.js, Node.js, Ant Design, AWS EC2',
-                description: 'Full-stack system for monitoring employee productivity with ETL pipelines',
-                link: '#',
-                icon: '⚡'
-              },
-              {
-                title: 'E-commerce Sales Dashboard',
-                tech: 'Power BI, DAX, ETL',
-                description: 'Interactive dashboard analyzing ₹438K in sales with geographical insights',
-                link: '#',
-                icon: '📈'
-              }
-            ].map((project, idx) => (
-              <div key={idx} className="project-card" style={styles.projectCard}>
-                <div style={styles.projectIcon}>
-                  <span style={styles.projectEmoji}>{project.icon}</span>
-                </div>
-                <h3 style={styles.projectTitle}>{project.title}</h3>
-                <p style={styles.projectTech}>{project.tech}</p>
-                <p style={styles.projectDescription}>{project.description}</p>
-                <a href={project.link} style={styles.projectLink}>
-                  View Project 
-                  <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24" style={{marginLeft: '8px'}}>
-                    <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
-                  </svg>
-                </a>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Contact Section */}
-{/* Contact Section */}
-<section id="contact" style={styles.section}>
-  <div style={styles.sectionContent}>
-    <h2 style={styles.sectionTitle}>Let's Build Something Amazing</h2>
-    <div style={styles.contactGrid}>
-      <div style={styles.contactInfo}>
-        <h3 style={styles.contactSubtitle}>Ready to Transform Your Ideas into Reality?</h3>
-        <p style={styles.contactText}>
-          I'm actively seeking new challenges and opportunities to create impactful digital solutions. 
-          Whether you're looking to build a cutting-edge web application, optimize your data analytics, 
-          or transform your business with innovative technology—I'm here to make it happen.
-        </p>
-        <p style={styles.contactText}>
-          Let's collaborate to turn your vision into a powerful, scalable, and user-focused reality. 
-          I'm committed to delivering excellence and driving results that exceed expectations.
-        </p>
-        <div style={styles.contactCta}>
-          <p style={styles.ctaText}>
-            <strong>Let's start the conversation and create something extraordinary together!</strong>
-          </p>
-        </div>
-        <div style={styles.contactDetails}>
-          {[
-            {
-              icon: <path d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>,
-              text: '+91-9003476551',    
-              label: '       Direct Line'
-            },
-            {
-              icon: <path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>,
-              text: 'xfrank715@gmail.com',
-              label:           '   Email Response within 24hrs'
-            },
-            {
-              icon: <path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>,
-              text: 'Bangalore, Karnataka',
-              label: '  Available for Remote & Hybrid'
-            }
-          ].map((contact, index) => (
-            <div key={index} style={styles.contactItem}>
-              <div style={styles.contactIconWrapper}>
-                <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24" style={styles.contactIcon}>
-                  {contact.icon}
-                </svg>
-              </div>
-              <div style={styles.contactTextWrapper}>
-                <span style={styles.contactMainText}>{contact.text}</span>
-                <span style={styles.contactLabel}>{contact.label}</span>
-              </div>
+              ))}
             </div>
-          ))}
-        </div>
-        <div style={styles.availability}>
-          <div style={styles.availabilityBadge}>
-            <span style={styles.availabilityDot}></span>
-            Currently available for new projects
           </div>
         </div>
-      </div>
-    </div>
-  </div>
-</section>
+      </section>
 
-      {/* Footer */}
-      <footer style={styles.footer}>
-        <p style={styles.footerText}>
-          © 2025 Franklin Xavier.• 
-          <a href="mailto:xfrank715@gmail.com" style={styles.footerLink}> xfrank715@gmail.com</a>
+      {/* ═══ PROJECTS ═══ */}
+      <section id="projects" style={{ padding: '6rem 2rem', background: 'rgba(168,85,247,0.02)', position: 'relative', zIndex: 1 }}>
+        <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+          <SectionHeader label="What I've Built" title="Featured Projects" />
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem' }}>
+            {projects.map((proj, idx) => (
+              <div key={idx} className="proj-card" style={{
+                padding: '2rem', borderRadius: 16,
+                background: proj.grad, border: `1px solid ${proj.color}20`,
+                display: 'flex', flexDirection: 'column', position: 'relative', overflow: 'hidden',
+              }}>
+                <div style={{ position: 'absolute', top: -30, right: -30, width: 100, height: 100, borderRadius: '50%', background: `radial-gradient(circle, ${proj.color}20, transparent)`, filter: 'blur(20px)' }} />
+                <div style={{ width: 52, height: 52, borderRadius: 12, background: `${proj.color}15`, border: `1px solid ${proj.color}30`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.5rem', marginBottom: '1.25rem' }}>
+                  {proj.icon}
+                </div>
+                <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.1rem', fontWeight: 700, color: '#e2e8f0', marginBottom: '0.5rem' }}>{proj.title}</h3>
+                <p style={{ fontSize: '0.75rem', color: proj.color, fontWeight: 600, marginBottom: '0.875rem', fontFamily: 'var(--font-body)', letterSpacing: '0.03em' }}>{proj.tech}</p>
+                <p style={{ color: '#64748b', fontSize: '0.9rem', lineHeight: 1.7, fontFamily: 'var(--font-body)', flex: 1 }}>{proj.desc}</p>
+                <div style={{ marginTop: '1.5rem', height: 1, background: `linear-gradient(90deg, ${proj.color}30, transparent)` }} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══ CONTACT ═══ */}
+      <section id="contact" style={{ padding: '6rem 2rem', position: 'relative', zIndex: 1 }}>
+        <div style={{ maxWidth: 800, margin: '0 auto', textAlign: 'center' }}>
+          <SectionHeader label="Let's Talk" title="Get In Touch" />
+
+          <p style={{ color: '#64748b', fontSize: '1.1rem', lineHeight: 1.8, marginBottom: '3rem', fontFamily: 'var(--font-body)' }}>
+            I'm actively seeking new opportunities and collaborations. Whether you have a project in mind, a role to discuss, or just want to say hi — my inbox is always open.
+          </p>
+
+          {/* Contact cards */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '3rem' }}>
+            {[
+              { icon: '📞', label: 'Call Me', value: '+91-9003476551', color: '#00d4ff', href: 'tel:+919003476551' },
+              { icon: '✉️', label: 'Email Me', value: 'xfrank715@gmail.com', color: '#a855f7', href: 'mailto:xfrank715@gmail.com' },
+              { icon: '📍', label: 'Location', value: 'Bangalore ', color: '#f59e0b', href: '#' },
+            ].map((c, i) => (
+              <a key={i} href={c.href} className="contact-item" style={{
+                display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem',
+                padding: '1.5rem', borderRadius: 14, textDecoration: 'none',
+                background: `${c.color}08`, border: `1px solid ${c.color}20`,
+              }}>
+                <span style={{ fontSize: '1.5rem' }}>{c.icon}</span>
+                <span style={{ fontSize: '0.7rem', color: c.color, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', fontFamily: 'var(--font-heading)' }}>{c.label}</span>
+                <span style={{ fontSize: '0.85rem', color: '#94a3b8', fontFamily: 'var(--font-body)' }}>{c.value}</span>
+              </a>
+            ))}
+          </div>
+
+          {/* Social row */}
+          <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', marginBottom: '3rem' }}>
+            {[
+              { label: 'LinkedIn', url: 'https://linkedin.com/in/franklin-xavier-44a474269', color: '#00d4ff', icon: 'in' },
+              { label: 'GitHub', url: 'https://github.com/xavierfrank-825', color: '#a855f7', icon: '⌥' },
+            ].map((s, i) => (
+              <a key={i} href={s.url} target="_blank" rel="noopener noreferrer" style={{
+                display: 'inline-flex', alignItems: 'center', gap: '0.5rem',
+                padding: '0.75rem 1.5rem', borderRadius: 10, textDecoration: 'none',
+                background: `${s.color}10`, border: `1px solid ${s.color}30`,
+                color: s.color, fontSize: '0.9rem', fontWeight: 600,
+                fontFamily: 'var(--font-heading)', transition: 'all 0.3s ease',
+              }}
+              onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-4px)'; e.currentTarget.style.background = `${s.color}20`; }}
+              onMouseLeave={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.background = `${s.color}10`; }}>
+                <span style={{ fontSize: '0.85rem' }}>{s.icon}</span> {s.label}
+              </a>
+            ))}
+          </div>
+
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(16, 185, 129, 0.08)', border: '1px solid rgba(16, 185, 129, 0.25)', borderRadius: 100, padding: '0.5rem 1.25rem', fontSize: '0.8rem', color: '#10b981', fontFamily: 'var(--font-mono)', fontWeight: 500 }}>
+            <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#10b981', boxShadow: '0 0 8px #10b981', animation: 'blink 2s infinite' }} />
+            Currently available · Bangalore · Chennai · Kerala · Remote
+          </div>
+        </div>
+      </section>
+
+      {/* FOOTER */}
+      <footer style={{ padding: '2rem', textAlign: 'center', borderTop: '1px solid rgba(255,255,255,0.05)', background: '#020609' }}>
+        <p style={{ color: '#475569', fontSize: '0.82rem', fontFamily: 'var(--font-body)' }}>
+          © 2025 <span style={{ color: '#00d4ff' }}>Franklin Xavier A</span> · Built with React.js · Bangalore 
         </p>
       </footer>
     </div>
   );
 }
 
-const styles = {
-  loadingContainer: {
-    height: '100vh',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    background: 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)',
-    color: '#e2e8f0',
-  },
-  loadingSpinner: {
-    width: '60px',
-    height: '60px',
-    border: '4px solid rgba(59, 130, 246, 0.3)',
-    borderTop: '4px solid #3b82f6',
-    borderRadius: '50%',
-    animation: 'spin 1s linear infinite',
-    marginBottom: '2rem',
-  },
-  loadingText: {
-    fontSize: '2rem',
-    fontWeight: '700',
-    marginBottom: '1rem',
-    background: 'linear-gradient(90deg, #3b82f6, #8b5cf6)',
-    WebkitBackgroundClip: 'text',
-    WebkitTextFillColor: 'transparent',
-  },
-  loadingSubtext: {
-    color: '#94a3b8',
-    fontSize: '1.1rem',
-  },
-  container: {
-    minHeight: '100vh',
-    background: '#1e293b',
-    color: '#e2e8f0',
-  },
-  nav: {
-    position: 'fixed',
-    top: 0,
-    left: 0,
-    right: 0,
-    zIndex: 1000,
-    padding: '1rem 0',
-    transition: 'all 0.3s ease',
-  },
-  navContainer: {
-    maxWidth: '1200px',
-    margin: '0 auto',
-    padding: '0 2rem',
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  logo: {
-    fontSize: '1.75rem',
-    fontWeight: '700',
-    background: 'linear-gradient(90deg, #3b82f6, #8b5cf6)',
-    WebkitBackgroundClip: 'text',
-    WebkitTextFillColor: 'transparent',
-  },
-  navLinks: {
-    display: 'flex',
-    gap: '2rem',
-    alignItems: 'center',
-  },
-  navLink: {
-    background: 'none',
-    border: 'none',
-    color: '#94a3b8',
-    fontSize: '0.95rem',
-    fontWeight: '500',
-    cursor: 'pointer',
-    padding: '0.5rem 0',
-    transition: 'color 0.3s ease',
-    textTransform: 'capitalize',
-  },
-  hero: {
-    minHeight: '100vh',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    background: 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)',
-    position: 'relative',
-    overflow: 'hidden',
-    padding: '0 2rem',
-  },
-  heroContent: {
-    maxWidth: '1200px',
-    width: '100%',
-    position: 'relative',
-    zIndex: 2,
-  },
-  heroText: {
-    maxWidth: '800px',
-    textAlign: 'center',
-    margin: '0 auto',
-    paddingTop: '4rem',
-  },
-  profileContainer: {
-    margin: '2rem 0',
-  },
-  imageWrapper: {
-    width: '200px',
-    height: '200px',
-    margin: '0 auto 2rem',
-    borderRadius: '50%',
-    overflow: 'hidden',
-    border: '4px solid rgba(59, 130, 246, 0.3)',
-    position: 'relative',
-  },
-  profileImage: {
-    width: '100%',
-    height: '100%',
-    objectFit: 'cover',
-  },
-  imageFallback: {
-    width: '100%',
-    height: '100%',
-    background: 'linear-gradient(135deg, #3b82f6, #8b5cf6)',
-    display: 'none',
-    alignItems: 'center',
-    justifyContent: 'center',
-    fontSize: '3rem',
-    fontWeight: 'bold',
-    color: 'white',
-  },
-  greeting: {
-    fontSize: '1.25rem',
-    color: '#3b82f6',
-    marginBottom: '0.5rem',
-    fontWeight: '500',
-  },
-  heroName: {
-    fontSize: '3.5rem',
-    fontWeight: '700',
-    marginBottom: '0.5rem',
-  },
-  heroTitle: {
-    fontSize: '2rem',
-    color: '#94a3b8',
-    marginBottom: '1.5rem',
-    fontWeight: '500',
-  },
-  heroDescription: {
-    fontSize: '1.125rem',
-    color: '#cbd5e1',
-    marginBottom: '2rem',
-    lineHeight: '1.8',
-    maxWidth: '600px',
-    margin: '0 auto 2rem',
-  },
-  heroButtons: {
-    display: 'flex',
-    gap: '1rem',
-    marginBottom: '2rem',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-  },
-  primaryBtn: {
-    padding: '1rem 2rem',
-    background: 'linear-gradient(90deg, #3b82f6, #8b5cf6)',
-    color: '#fff',
-    border: 'none',
-    borderRadius: '0.5rem',
-    fontSize: '1rem',
-    fontWeight: '600',
-    cursor: 'pointer',
-    transition: 'all 0.3s ease',
-  },
-  secondaryBtn: {
-    padding: '1rem 2rem',
-    background: 'transparent',
-    color: '#3b82f6',
-    border: '2px solid #3b82f6',
-    borderRadius: '0.5rem',
-    fontSize: '1rem',
-    fontWeight: '600',
-    textDecoration: 'none',
-    display: 'inline-block',
-    transition: 'all 0.3s ease',
-    cursor: 'pointer',
-  },
-  socialLinks: {
-    display: 'flex',
-    gap: '1rem',
-    justifyContent: 'center',
-  },
-  socialIcon: {
-    width: '48px',
-    height: '48px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    background: 'rgba(59, 130, 246, 0.1)',
-    borderRadius: '50%',
-    color: '#3b82f6',
-    transition: 'all 0.3s ease',
-    cursor: 'pointer',
-  },
-  scrollIndicator: {
-    position: 'absolute',
-    bottom: '2rem',
-    left: '50%',
-    transform: 'translateX(-50%)',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: '0.5rem',
-    color: '#94a3b8',
-    fontSize: '0.9rem',
-  },
-  section: {
-    padding: '5rem 2rem',
-    background: '#1e293b',
-  },
-  sectionContent: {
-    maxWidth: '1200px',
-    margin: '0 auto',
-  },
-  sectionTitle: {
-    fontSize: '2.5rem',
-    fontWeight: '700',
-    marginBottom: '3rem',
-    textAlign: 'center',
-    background: 'linear-gradient(90deg, #3b82f6, #8b5cf6)',
-    WebkitBackgroundClip: 'text',
-    WebkitTextFillColor: 'transparent',
-  },
-  aboutGrid: {
-    display: 'grid',
-    gap: '3rem',
-  },
-  aboutText: {
-    fontSize: '1.125rem',
-    lineHeight: '1.8',
-    color: '#cbd5e1',
-  },
-  paragraph: {
-    marginBottom: '1.5rem',
-  },
-  stats: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-    gap: '2rem',
-    marginTop: '3rem',
-  },
-  statCard: {
-    textAlign: 'center',
-    padding: '2rem',
-    background: 'rgba(59, 130, 246, 0.1)',
-    borderRadius: '1rem',
-    border: '1px solid rgba(59, 130, 246, 0.2)',
-    transition: 'all 0.3s ease',
-  },
-  statNumber: {
-    fontSize: '2.5rem',
-    fontWeight: '700',
-    color: '#3b82f6',
-    marginBottom: '0.5rem',
-  },
-  statLabel: {
-    fontSize: '1rem',
-    color: '#94a3b8',
-    fontWeight: '500',
-  },
-  skillsGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-    gap: '2rem',
-  },
-  skillCard: {
-    padding: '2rem',
-    background: 'rgba(30, 41, 59, 0.5)',
-    borderRadius: '1rem',
-    border: '1px solid rgba(59, 130, 246, 0.2)',
-    transition: 'all 0.3s ease',
-  },
-  skillHeader: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '1rem',
-    marginBottom: '1.5rem',
-  },
-  skillIcon: {
-    fontSize: '2rem',
-  },
-  skillTitle: {
-    fontSize: '1.5rem',
-    fontWeight: '600',
-    color: '#e2e8f0',
-  },
-  skillTags: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    gap: '0.75rem',
-  },
-  skillTag: {
-    padding: '0.5rem 1rem',
-    background: 'rgba(59, 130, 246, 0.1)',
-    borderRadius: '0.5rem',
-    fontSize: '0.875rem',
-    color: '#cbd5e1',
-    border: '1px solid rgba(59, 130, 246, 0.3)',
-    transition: 'all 0.3s ease',
-  },
-  timeline: {
-    position: 'relative',
-    maxWidth: '800px',
-    margin: '0 auto',
-  },
-  timelineItem: {
-    position: 'relative',
-    paddingBottom: '3rem',
-    paddingLeft: '2rem',
-  },
-  timelineDot: {
-    position: 'absolute',
-    left: '0',
-    top: '0.5rem',
-    width: '1rem',
-    height: '1rem',
-    background: 'linear-gradient(135deg, #3b82f6, #8b5cf6)',
-    borderRadius: '50%',
-    border: '3px solid #1e293b',
-  },
-  timelineContent: {
-    background: 'rgba(30, 41, 59, 0.5)',
-    padding: '2rem',
-    borderRadius: '1rem',
-    border: '1px solid rgba(59, 130, 246, 0.2)',
-  },
-  timelineHeader: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: '1.5rem',
-    flexWrap: 'wrap',
-    gap: '1rem',
-  },
-  jobRole: {
-    fontSize: '1.5rem',
-    fontWeight: '600',
-    color: '#e2e8f0',
-    marginBottom: '0.5rem',
-  },
-  jobCompany: {
-    fontSize: '1.125rem',
-    color: '#3b82f6',
-    marginBottom: '0.25rem',
-    fontWeight: '500',
-  },
-  jobProject: {
-    fontSize: '0.95rem',
-    color: '#94a3b8',
-    fontStyle: 'italic',
-    marginBottom: '1rem',
-  },
-  jobPeriod: {
-    fontSize: '0.95rem',
-    color: '#94a3b8',
-    fontWeight: '500',
-    background: 'rgba(59, 130, 246, 0.1)',
-    padding: '0.25rem 0.75rem',
-    borderRadius: '1rem',
-    border: '1px solid rgba(59, 130, 246, 0.3)',
-  },
-  jobDescription: {
-    fontSize: '1rem',
-    color: '#cbd5e1',
-    lineHeight: '1.6',
-    textAlign: 'left',
-  },
-  projectsGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-    gap: '2rem',
-  },
-  projectCard: {
-    padding: '2rem',
-    background: 'rgba(30, 41, 59, 0.5)',
-    borderRadius: '1rem',
-    border: '1px solid rgba(59, 130, 246, 0.2)',
-    transition: 'all 0.3s ease',
-    display: 'flex',
-    flexDirection: 'column',
-  },
-  projectIcon: {
-    width: '60px',
-    height: '60px',
-    background: 'rgba(59, 130, 246, 0.1)',
-    borderRadius: '1rem',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: '1.5rem',
-  },
-  projectEmoji: {
-    fontSize: '2rem',
-  },
-  projectTitle: {
-    fontSize: '1.5rem',
-    fontWeight: '600',
-    color: '#e2e8f0',
-    marginBottom: '0.75rem',
-  },
-  projectTech: {
-    fontSize: '0.875rem',
-    color: '#3b82f6',
-    marginBottom: '1rem',
-    fontWeight: '500',
-  },
-  projectDescription: {
-    fontSize: '1rem',
-    color: '#cbd5e1',
-    lineHeight: '1.6',
-    marginBottom: '1.5rem',
-    flex: 1,
-  },
-  projectLink: {
-    color: '#3b82f6',
-    textDecoration: 'none',
-    fontWeight: '600',
-    transition: 'color 0.3s ease',
-    display: 'flex',
-    alignItems: 'center',
-  },
-  contactGrid: {
-    maxWidth: '600px',
-    margin: '0 auto',
-  },
-  contactInfo: {
-    textAlign: 'center',
-  },
-  contactSubtitle: {
-    fontSize: '2rem',
-    fontWeight: '600',
-    marginBottom: '1rem',
-    color: '#e2e8f0',
-  },
-  contactText: {
-    fontSize: '1.125rem',
-    color: '#cbd5e1',
-    marginBottom: '2rem',
-    lineHeight: '1.8',
-  },
-  contactDetails: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '1.5rem',
-  },
-  contactItem: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '1rem',
-    padding: '1rem',
-    background: 'rgba(59, 130, 246, 0.1)',
-    borderRadius: '0.75rem',
-    border: '1px solid rgba(59, 130, 246, 0.2)',
-    fontSize: '1.125rem',
-    color: '#cbd5e1',
-    transition: 'all 0.3s ease',
-  },
-  contactIcon: {
-    color: '#3b82f6',
-    flexShrink: 0,
-  },
-  footer: {
-    padding: '2rem',
-    textAlign: 'center',
-    background: '#0f172a',
-    borderTop: '1px solid rgba(59, 130, 246, 0.2)',
-  },
-  footerText: {
-    color: '#94a3b8',
-    fontSize: '0.95rem',
-  },
-  footerLink: {
-    color: '#3b82f6',
-    textDecoration: 'none',
-    marginLeft: '0.5rem',
-  },
-};
+function SectionHeader({ label, title }) {
+  return (
+    <div style={{ textAlign: 'center', marginBottom: '3.5rem' }}>
+      <p style={{ color: '#00d4ff', fontSize: '0.72rem', fontWeight: 600, letterSpacing: '0.18em', textTransform: 'uppercase', marginBottom: '0.75rem', fontFamily: 'var(--font-mono)' }}>
+        — {label} —
+      </p>
+      <h2 style={{
+        fontFamily: 'var(--font-heading)',
+        fontSize: 'clamp(2rem, 5vw, 3rem)', fontWeight: 800,
+        background: 'linear-gradient(135deg, #e2e8f0 30%, #64748b 100%)',
+        WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
+        letterSpacing: '-0.02em', lineHeight: 1.1,
+      }}>
+        {title}
+      </h2>
+      <div style={{ width: 60, height: 3, background: 'linear-gradient(90deg, #00d4ff, #a855f7)', borderRadius: 2, margin: '1rem auto 0' }} />
+    </div>
+  );
+}
